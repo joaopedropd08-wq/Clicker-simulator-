@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #121214;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+        }
+
+        /* Placar de Cliques */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #00e676;
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.3);
+            transition: transform 0.1s ease;
+        }
+
+        /* Animação no placar quando ganha um clique */
+        .score-pop {
+            animation: popScore 0.15s ease-out;
+        }
+
+        /* O Botão Principal */
+        .click-btn {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(142, 45, 226, 0.5);
+            position: relative;
+            outline: none;
+            transition: box-shadow 0.2s;
+        }
+
+        .click-btn:hover {
+            box-shadow: 0 10px 30px rgba(142, 45, 226, 0.7);
+        }
+
+        /* Animação de encolher/pulsar ao clicar no botão */
+        .click-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Efeito de números flutuantes (+1) */
+        .floating-text {
+            position: absolute;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00e676;
+            pointer-events: none; /* Garante que não atrapalhe novos cliques */
+            animation: floatUp 0.6s ease-out forwards;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* --- ANIMAÇÕES CSS --- */
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -120px) scale(1.2);
+            }
+        }
+
+        @keyframes popScore {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); color: #fff; }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 id="counter">0</h1>
+        
+        <button class="click-btn" id="clicker-btn">CLIQUE AQUI!</button>
+    </div>
+
+    <script>
+        const button = document.getElementById('clicker-btn');
+        const counterDisplay = document.getElementById('counter');
+        
+        let clicks = 0;
+
+        button.addEventListener('click', (event) => {
+            // 1. Aumenta o número de cliques
+            clicks++;
+            counterDisplay.innerText = clicks;
+
+            // 2. Animação no Placar (Ganha Clicker)
+            counterDisplay.classList.remove('score-pop');
+            void counterDisplay.offsetWidth; // Truque para resetar a animação no navegador
+            counterDisplay.classList.add('score-pop');
+
+            // 3. Criar o número flutuante (+1) onde o usuário clicou
+            createFloatingText(event.clientX, event.clientY);
+        });
+
+        function createFloatingText(x, y) {
+            const floatText = document.createElement('span');
+            floatText.className = 'floating-text';
+            floatText.innerText = '+1';
+
+            // Posiciona exatamente onde o mouse clicou
+            floatText.style.left = `${x}px`;
+            floatText.style.top = `${y}px`;
+
+            document.body.appendChild(floatText);
+
+            // Remove o elemento depois que a animação acabar
+            setTimeout(() => {
+                floatText.remove();
+            }, 600);
+        }
+    </script>
+
+</body>
+</html>
